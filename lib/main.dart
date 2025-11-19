@@ -4,10 +4,10 @@ import 'dart:convert';
 import 'dart:io' show Platform, HttpHeaders, HttpClient;
 
 import 'package:appsflyer_sdk/appsflyer_sdk.dart' as af_core;
-import 'package:connectivity_plus/connectivity_plus.dart';
+
 import 'package:device_info_plus/device_info_plus.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
+
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show MethodChannel, SystemChrome, SystemUiOverlayStyle;
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
@@ -42,7 +42,7 @@ class RumBarrel {
 
   final FlutterSecureStorage chest = const FlutterSecureStorage();
   final ShipLog log = ShipLog();
-  final Connectivity crowNest = Connectivity();
+
 }
 
 class ShipLog {
@@ -58,10 +58,7 @@ class ShipLog {
 class SeaWire {
   final RumBarrel _rum = RumBarrel();
 
-  Future<bool> isSeaCalm() async {
-    final c = await _rum.crowNest.checkConnectivity();
-    return c != ConnectivityResult.none;
-  }
+
 
   Future<void> castBottleJson(String url, Map<String, dynamic> cargo) async {
     try {
@@ -187,11 +184,7 @@ final consigliereProvider = p.ChangeNotifierProvider<ConsigliereCaptain>(
 // ============================================================================
 // Parrot (FCM) -- фоновые крики
 // ============================================================================
-@pragma('vm:entry-point')
-Future<void> parrotBgSquawk(RemoteMessage msg) async {
-  RumBarrel().log.i("bg-parrot: ${msg.messageId}");
-  RumBarrel().log.i("bg-cargo: ${msg.data}");
-}
+
 
 // ============================================================================
 // ParrotBridge -- токен получаем только из нативного канала
@@ -248,18 +241,7 @@ class ParrotBridge extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> awaitFeather(Function(String t) onToken) async {
-    try {
-      await FirebaseMessaging.instance.requestPermission(alert: true, badge: true, sound: true);
-      if (_feather != null && _feather!.isNotEmpty) {
-        onToken(_feather!);
-        return;
-      }
-      _waitDeck.add(onToken);
-    } catch (e) {
-      _rum.log.e("ParrotBridge awaitFeather: $e");
-    }
-  }
+
 }
 
 // ============================================================================
@@ -288,7 +270,7 @@ class _JollyVestibuleState extends State<JollyVestibule> {
       statusBarBrightness: Brightness.dark,
     ));
 
-    _parrot.awaitFeather((sig) => _sail(sig));
+
     _fallbackFuse = Timer(const Duration(seconds: 8), () => _sail(''));
 
     Future.delayed(const Duration(seconds: 2), () {
@@ -554,7 +536,7 @@ class _CaptainHarborState extends State<CaptainHarbor> with WidgetsBindingObserv
 
   void _bootHarbor() {
     _warmBar();
-    _wireParrot();
+
     _capo.hoist(() => setState(() {}));
     _bindBell();
     _prepareQuartermaster();
@@ -565,24 +547,7 @@ class _CaptainHarborState extends State<CaptainHarbor> with WidgetsBindingObserv
     });
   }
 
-  void _wireParrot() {
-    FirebaseMessaging.onMessage.listen((msg) {
-      final link = msg.data['uri'];
-      if (link != null) {
-        _sail(link.toString());
-      } else {
-        _resetToHome();
-      }
-    });
-    FirebaseMessaging.onMessageOpenedApp.listen((msg) {
-      final link = msg.data['uri'];
-      if (link != null) {
-        _sail(link.toString());
-      } else {
-        _resetToHome();
-      }
-    });
-  }
+
 
   void _bindBell() {
     MethodChannel('com.example.fcm/notification').setMethodCallHandler((call) async {
@@ -598,7 +563,7 @@ class _CaptainHarborState extends State<CaptainHarbor> with WidgetsBindingObserv
   Future<void> _prepareQuartermaster() async {
     try {
       await _qm.muster();
-      await _askQuartermasterPerms();
+
       _bosun = BosunViewModel(qm: _qm, capo: _capo);
       _courier = HarborCourier(model: _bosun!, getWeb: () => _pier);
       await _loadLoadedFlag();
@@ -607,10 +572,7 @@ class _CaptainHarborState extends State<CaptainHarbor> with WidgetsBindingObserv
     }
   }
 
-  Future<void> _askQuartermasterPerms() async {
-    FirebaseMessaging m = FirebaseMessaging.instance;
-    await m.requestPermission(alert: true, badge: true, sound: true);
-  }
+
 
   void _sail(String link) async {
     if (_pier != null) {
